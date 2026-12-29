@@ -16,6 +16,7 @@ concurrency:
 jobs:
   classify-release:
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     permissions:
       contents: read
     outputs:
@@ -23,6 +24,8 @@ jobs:
       npm_publish: ${{ steps.classify.outputs.npm_publish }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -52,6 +55,7 @@ jobs:
     needs: classify-release
     if: needs.classify-release.outputs.release_kind == 'immutable'
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     permissions:
       contents: read
     outputs:
@@ -59,6 +63,8 @@ jobs:
       release_manifest_sha256: ${{ steps.artifact-digests.outputs.release_manifest_sha256 }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -132,6 +138,7 @@ jobs:
     needs: [classify-release, verify-package, build-sea]
     if: needs.classify-release.outputs.release_kind == 'immutable'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     outputs:
       published: ${{ steps.npm-publish.outputs.published }}
     permissions:
@@ -284,6 +291,7 @@ jobs:
     needs: [classify-release, publish]
     if: needs.classify-release.outputs.release_kind == 'immutable'
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     permissions:
       contents: read
     steps:
@@ -318,10 +326,13 @@ jobs:
     needs: classify-release
     if: needs.classify-release.outputs.release_kind == 'immutable'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '24'

@@ -1,10 +1,10 @@
-# Postman Onboarding: Insights Linking
+# Postman Enterprise Automation: Insights Linking
 
 [![CI](https://github.com/postman-cs/postman-insights-onboarding-action/actions/workflows/ci.yml/badge.svg)](https://github.com/postman-cs/postman-insights-onboarding-action/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/postman-cs/postman-insights-onboarding-action?sort=semver)](https://github.com/postman-cs/postman-insights-onboarding-action/releases) [![npm](https://img.shields.io/npm/v/%40postman-cs%2Fonboarding-insights)](https://www.npmjs.com/package/@postman-cs/onboarding-insights) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Links [Postman Insights](https://learning.postman.com/docs/insights/overview/) discovered services to [API Catalog](https://learning.postman.com/docs/api-catalog/overview/) workspaces and git repositories after deployment, so every service the Insights agent finds lands in your catalog with a collection, a repo link, and live telemetry.
 
-Part of the [Postman API Onboarding suite](https://github.com/postman-cs/postman-api-onboarding-action); the composite action's README has the full [action-picker table](https://github.com/postman-cs/postman-api-onboarding-action#which-action-should-i-use).
+Part of the [Postman Enterprise Automation Suite](https://github.com/postman-cs/postman-api-onboarding-action); the composite action's README has the full [action-picker table](https://github.com/postman-cs/postman-api-onboarding-action#which-action-should-i-use).
 
 - [Prerequisites](#prerequisites)
 - [Usage](#usage)
@@ -58,15 +58,15 @@ jobs:
 
       # ... deploy your service to Kubernetes ...
 
-       - uses: postman-cs/postman-insights-onboarding-action@v2
+      - uses: postman-cs/postman-insights-onboarding-action@v2
         with:
           project-name: core-payments
           workspace-id: ${{ vars.POSTMAN_WORKSPACE_ID }}
           environment-id: ${{ vars.POSTMAN_ENVIRONMENT_ID }}
           cluster-name: my-cluster
           postman-region: us
-           postman-api-key: ${{ secrets.POSTMAN_INSIGHTS_USER_PMAK }}
-           postman-access-token: ${{ secrets.POSTMAN_INSIGHTS_USER_ACCESS_TOKEN }}
+          postman-api-key: ${{ secrets.POSTMAN_INSIGHTS_USER_PMAK }}
+          postman-access-token: ${{ secrets.POSTMAN_INSIGHTS_USER_ACCESS_TOKEN }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           poll-timeout-seconds: 180
 ```
@@ -97,7 +97,7 @@ jobs:
 
       # ... deploy service to Kubernetes ...
 
-      - uses: postman-cs/postman-repo-sync-action@v2
+      - uses: postman-cs/postman-repo-sync-action@v3
         id: sync
         with:
           project-name: core-payments
@@ -118,8 +118,8 @@ jobs:
           environment-id: ${{ fromJSON(steps.sync.outputs.environment-uids-json).prod }}
           cluster-name: my-cluster
           postman-region: us
-           postman-api-key: ${{ secrets.POSTMAN_INSIGHTS_USER_PMAK }}
-           postman-access-token: ${{ secrets.POSTMAN_INSIGHTS_USER_ACCESS_TOKEN }}
+          postman-api-key: ${{ secrets.POSTMAN_INSIGHTS_USER_PMAK }}
+          postman-access-token: ${{ secrets.POSTMAN_INSIGHTS_USER_ACCESS_TOKEN }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
@@ -134,8 +134,8 @@ The Insights agent takes time to discover services after pods start. The action 
           workspace-id: ${{ vars.POSTMAN_WORKSPACE_ID }}
           environment-id: ${{ vars.POSTMAN_ENVIRONMENT_ID }}
           postman-region: us
-           postman-api-key: ${{ secrets.POSTMAN_INSIGHTS_USER_PMAK }}
-           postman-access-token: ${{ secrets.POSTMAN_INSIGHTS_USER_ACCESS_TOKEN }}
+          postman-api-key: ${{ secrets.POSTMAN_INSIGHTS_USER_PMAK }}
+          postman-access-token: ${{ secrets.POSTMAN_INSIGHTS_USER_ACCESS_TOKEN }}
           poll-timeout-seconds: 300
           poll-interval-seconds: 15
 ```
@@ -152,8 +152,8 @@ Before any onboarding write, the action verifies that `postman-api-key` and `pos
           project-name: core-payments
           workspace-id: ${{ vars.POSTMAN_WORKSPACE_ID }}
           environment-id: ${{ vars.POSTMAN_ENVIRONMENT_ID }}
-           postman-access-token: ${{ secrets.POSTMAN_INSIGHTS_USER_ACCESS_TOKEN }}
-           postman-api-key: ${{ secrets.POSTMAN_INSIGHTS_USER_PMAK }}
+          postman-access-token: ${{ secrets.POSTMAN_INSIGHTS_USER_ACCESS_TOKEN }}
+          postman-api-key: ${{ secrets.POSTMAN_INSIGHTS_USER_PMAK }}
           credential-preflight: enforce
 ```
 
@@ -169,8 +169,8 @@ postman-insights-onboard \
   --project-name core-payments \
   --workspace-id ws_123 \
   --environment-id env_123 \
-   --postman-access-token "$POSTMAN_INSIGHTS_USER_ACCESS_TOKEN" \
-   --postman-api-key "$POSTMAN_INSIGHTS_USER_PMAK" \
+  --postman-access-token "$POSTMAN_INSIGHTS_USER_ACCESS_TOKEN" \
+  --postman-api-key "$POSTMAN_INSIGHTS_USER_PMAK" \
   --postman-region us \
   --cluster-name my-cluster
 ```
@@ -211,7 +211,7 @@ Credentials resolve from a flag, the `INPUT_*` env var, or a plain `POSTMAN_ACCE
 | `service-not-found-policy` | Behavior when the discovered service is absent after polling. fail (default) aborts full linking; warn returns status=not-found without writes. Supported values: fail, warn. | No | `fail` |
 | `poll-timeout-seconds` | Maximum seconds to wait for the service to appear in the discovered list | No | `120` |
 | `poll-interval-seconds` | Seconds between discovery polling attempts | No | `10` |
-| `postman-region` | Postman data residency region for public API calls. One of: us or eu. | No | `us` |
+| `postman-region` | Postman data residency region for API, gateway, identity, and observability calls. One of: us or eu. | No | `us` |
 | `branch-strategy` | Branch-aware sync strategy. legacy (default) keeps branch-blind behavior; publish-gate restricts canonical writes to the canonical branch and skips on other branches; preview additionally maintains suffixed per-branch preview asset sets. | No | `legacy` |
 | `canonical-branch` | Explicit canonical branch (the sole writer of canonical assets). Defaults to the provider-resolved default branch. | No |  |
 | `channels` | Comma-separated channel map for long-lived promotion branches. | No |  |

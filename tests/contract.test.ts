@@ -9,13 +9,18 @@ import {
   contractOutputNames
 } from '../src/contracts.js';
 import { assertWritingInputs, resolveInputs, createPlannedOutputs } from '../src/index.js';
-import { parsePostmanRegion, parsePostmanStack } from '../src/lib/postman/base-urls.js';
+import {
+  parsePostmanRegion,
+  parsePostmanStack,
+  resolvePostmanEndpointProfile
+} from '../src/lib/postman/base-urls.js';
 
 const repoRoot = resolve(import.meta.dirname, '..');
 const actionManifest = parse(
   readFileSync(resolve(repoRoot, 'action.yml'), 'utf8')
 ) as {
   name: string;
+  description: string;
   inputs: Record<string, { required?: boolean; default?: string }>;
   outputs: Record<string, unknown>;
   runs: { using: string; main: string };
@@ -43,6 +48,12 @@ const contractSmokeWorkflow = readFileSync(
 describe('action contract', () => {
   it('action.yml name matches contract name', () => {
     expect(actionManifest.name).toBe(insightsActionContract.name);
+  });
+
+  it('keeps the action.yml description within the Marketplace 125-character limit', () => {
+    // Marketplace silently keeps the old listing text when the description
+    // exceeds 125 characters, so pin the parsed manifest value length.
+    expect(actionManifest.description.length).toBeLessThanOrEqual(125);
   });
 
   it('uses kebab-case input and output names', () => {
@@ -94,7 +105,7 @@ describe('action contract', () => {
     expect(String((actionManifest.inputs['postman-region'] as { description?: string }).description)).toContain('us or eu');
   });
 
-  it('marks project-name, workspace-id, environment-id as required (postman-access-token is mintable from postman-api-key)', () => {
+  it('marks project-name, workspace-id, environment-id as required (postman-access-token is never minted from postman-api-key)', () => {
     const requiredInputs = Object.entries(insightsActionContract.inputs)
       .filter(([, v]) => v.required)
       .map(([k]) => k);
@@ -141,6 +152,22 @@ describe('action contract', () => {
     const eu = resolveInputs({ ...base, INPUT_POSTMAN_REGION: 'eu' });
     expect(eu.postmanRegion).toBe('eu');
     expect(eu.postmanApiBase).toBe('https://api.eu.postman.com');
+    expect(eu.postmanBifrostBase).toBe('https://bifrost-premium-https.gw.eu.postman.com');
+    expect(eu.postmanIapubBase).toBe('https://iapub.eu.postman.co');
+    expect(eu.postmanObservabilityBase).toBe('https://api.observability.eu.postman.com');
+  });
+
+  it('keeps every credential-bearing host off the US stack for region eu', () => {
+    const eu = resolvePostmanEndpointProfile('prod', 'eu');
+    const us = resolvePostmanEndpointProfile('prod', 'us');
+    for (const key of [
+      'apiBaseUrl',
+      'bifrostBaseUrl',
+      'iapubBaseUrl',
+      'observabilityBaseUrl'
+    ] as const) {
+      expect(eu[key], key).not.toBe(us[key]);
+    }
   });
 
   it('defaults poll-timeout-seconds to 120 and poll-interval-seconds to 10', () => {
